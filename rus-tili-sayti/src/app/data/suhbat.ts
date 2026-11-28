@@ -68,7 +68,7 @@ export const scenarios: Scenario[] = [
     lines: [
       { who: Y, ru: "Извините, как пройти к метро?", uz: "Kechirasiz, metroga qanday borsam bo'ladi?" },
       { who: R, ru: "Идите прямо, потом поверните налево.", uz: "To'g'ri yuring, keyin chapga buring." },
-      { who: Y, ru: "Это далеко отсюда?", uz: "Bu bu yerdan uzoqmi?" },
+      { who: Y, ru: "Это далеко отсюда?", uz: "Bu yerdan uzoqmi?" },
       { who: R, ru: "Нет, минут десять пешком.", uz: "Yo'q, yayov o'n daqiqalik yo'l." },
       { who: Y, ru: "Спасибо! А где здесь остановка?", uz: "Rahmat! Bu yerda bekat qayerda?" },
       { who: R, ru: "Вон там, за углом, напротив аптеки.", uz: "O'sha yerda, burchak ortida, dorixona qarshisida." },
