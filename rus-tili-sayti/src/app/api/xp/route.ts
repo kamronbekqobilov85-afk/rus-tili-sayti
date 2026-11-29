@@ -2,6 +2,7 @@ import { auth } from "../../../auth";
 import { prisma } from "../../../lib/prisma";
 import { words } from "../../data/words";
 import { XP_PER_RUN_GATE } from "../../data/achievements";
+import { gatesXp } from "../../yugur/scoring";
 import { awardXp, todayXpOf, xpAllowedNow, XP_PER_TEST } from "../../../lib/gamification";
 
 // Tezlik chegarasi: bir foydalanuvchi soniyasiga bir necha marta so'rov yubora olmaydi
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
     if (!Number.isFinite(gates) || gates < 1) {
       return Response.json({ ok: false }, { status: 400 });
     }
-    amount = Math.min(gates, 40) * XP_PER_RUN_GATE;
+    amount = gatesXp(Math.min(gates, 40), XP_PER_RUN_GATE); // har 5-eshikda ×2
   } else if (type === "watch") {
     // Video ko'rish: har 5 daqiqaga 20 ball (mashq emas, shuning uchun kamaytirilmagan)
     amount = 20;

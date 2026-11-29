@@ -469,6 +469,11 @@ export default function RunnerGame() {
         <div className={`${card} mt-3 p-3.5`} style={{ minHeight: 168 }}>
           {playing && question ? (
             <div>
+              {question.bonus && (
+                <div className="mb-2 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 px-3 py-1.5 text-center text-sm font-black text-amber-900 shadow-sm ring-1 ring-amber-400">
+                  <span>🌟</span> BONUS ESHIK: bu javob uchun ball ×2! <span>🌟</span>
+                </div>
+              )}
               <div className="h-2.5 overflow-hidden rounded-full bg-slate-200">
                 <div
                   ref={askBarRef}
@@ -508,7 +513,9 @@ export default function RunnerGame() {
               {reveal && (
                 <p className={`mt-2 text-sm font-extrabold ${reveal.chosen === reveal.correct ? "text-emerald-600" : "text-rose-600"}`}>
                   {reveal.chosen === reveal.correct
-                    ? "✅ To'g'ri! Eshik ochilmoqda..."
+                    ? question.bonus
+                      ? "✅ To'g'ri! Ball ×2: +100! Eshik ochilmoqda..."
+                      : "✅ To'g'ri! Eshik ochilmoqda..."
                     : reveal.chosen < 0
                       ? "⏰ Vaqt tugadi: bitta jon ketdi"
                       : "❌ Xato: bitta jon ketdi"}
@@ -546,7 +553,7 @@ export default function RunnerGame() {
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 {[
                   ["🏃", "Yuguring", "To'siqlardan sakrab, egilib, yo'lakni almashtirib o'ting", "bg-emerald-50 text-emerald-700"],
-                  ["🚪", "Eshik oching", "Ruscha so'zning tarjimasini toping. Oxirida gaplar!", "bg-amber-50 text-amber-700"],
+                  ["🚪", "Eshik oching", "Tarjimani toping. Har 5-eshikda ball ×2!", "bg-amber-50 text-amber-700"],
                   ["🏆", "G'olib bo'ling", "Ball yig'ing va peshqadamlar ro'yxatiga kiring", "bg-violet-50 text-violet-700"],
                 ].map(([icon, title, text, tone]) => (
                   <div key={title} className={`rounded-xl p-2.5 ${tone}`}>

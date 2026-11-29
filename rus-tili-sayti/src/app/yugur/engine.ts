@@ -1,6 +1,8 @@
 // "Yugur va o'rgan" — 3 yo'lakli cheksiz yugurish o'yini (psevdo-3D, canvas).
 // Bu fayl React'ga bog'liq emas: faqat canvas va hodisalar bilan ishlaydi.
 
+import { gatesScore, isBonusGate } from "./scoring";
+
 export type Question = {
   kind: "word" | "gap";
   prompt: string; // ruscha so'z yoki gap
@@ -8,6 +10,7 @@ export type Question = {
   options: string[];
   correct: number; // to'g'ri javob indeksi
   timeLimit: number; // soniya
+  bonus?: boolean; // har 5-eshik: ball ×2
 };
 
 export type WordItem = { id: number; russian: string; uzbek: string; transcription: string; category: string; level: string };
@@ -72,6 +75,7 @@ type Gate = {
   state: "coming" | "ask" | "reveal" | "passed";
   result: "none" | "ok" | "bad";
   label: string;
+  bonus: boolean; // ×2 ball eshigi (har 5-to'g'ri eshik)
 };
 
 function rnd(a: number, b: number) {
@@ -377,7 +381,7 @@ export function createEngine(
   }
 
   function score() {
-    return Math.floor(distance) + gatesOk * 50;
+    return Math.floor(distance) + gatesScore(gatesOk);
   }
 
   function emitHud(force = false) {
@@ -401,7 +405,7 @@ export function createEngine(
       gate.result = "ok";
       flash = 0.35;
       flashColor = "80,220,120";
-      burst(W / 2, Y(proj(gate.d)) - laneW * proj(gate.d) * 1.3, ["#ffd34d", "#5de08a", "#6ec1ff", "#ff8fd0"], 30, 220);
+      burst(W / 2, Y(proj(gate.d)) - laneW * proj(gate.d) * 1.3, ["#ffd34d", "#5de08a", "#6ec1ff", "#ff8fd0"], gate.bonus ? 60 : 30, gate.bonus ? 300 : 220);
       vibrate(25);
     } else {
       gate.result = "bad";
@@ -529,7 +533,7 @@ export function createEngine(
         gateTimer = 0;
         gatesSeen++;
         const d = Math.max(SPAWN_D, obs.reduce((m, o) => Math.max(m, o.d), 0) + 10);
-        gate = { d, open: 0, state: "coming", result: "none", label: "?" };
+        gate = { d, open: 0, state: "coming", result: "none", label: "?", bonus: isBonusGate(gatesOk) };
         // eshikdan keyingi qator shu eshikdan kamida 13 birlik uzoqda paydo bo'ladi
         sinceRow = 0;
       }
@@ -538,6 +542,7 @@ export function createEngine(
         gate.d = STOP_D;
         gate.state = "ask";
         curQ = makeQuestion();
+        curQ.bonus = gate.bonus;
         gate.label = curQ.kind === "word" ? curQ.prompt : "🔒";
         askT = 0;
         cb.onReveal(null);
@@ -812,15 +817,32 @@ export function createEngine(
     // to'sin + lavha
     const bx = cx - openW - pillarW * 1.2;
     const bw = (openW + pillarW * 1.2) * 2;
-    ctx.fillStyle = "#2b3a67";
+    ctx.fillStyle = g.bonus ? "#7c2d12" : "#2b3a67";
     ctx.fillRect(bx, y - u * 2.62, bw, u * 0.58);
-    ctx.fillStyle = "#ffcf3d";
+    ctx.fillStyle = g.bonus ? "#fde047" : "#ffcf3d";
     ctx.fillRect(bx, y - u * 2.05, bw, u * 0.05);
     ctx.fillStyle = "#fff";
     ctx.font = `800 ${Math.max(8, u * 0.36)}px system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(g.label, cx, y - u * 2.33, bw * 0.9);
+    ctx.fillText(g.label, g.bonus ? cx - bw * 0.07 : cx, y - u * 2.33, g.bonus ? bw * 0.68 : bw * 0.9);
+    if (g.bonus) {
+      // ×2 nishoni: to'sinning o'ng tomonida porlab turadi
+      const pulse = 1 + Math.sin(time * 6) * 0.06;
+      const bxr = cx + bw * 0.38;
+      const byr = y - u * 2.33;
+      const r = u * 0.34 * pulse;
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(bxr, byr, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.5, u * 0.04);
+      ctx.strokeStyle = "#fff7c2";
+      ctx.stroke();
+      ctx.fillStyle = "#7c2d12";
+      ctx.font = `900 ${Math.max(8, u * 0.36)}px system-ui, sans-serif`;
+      ctx.fillText("×2", bxr, byr + u * 0.01);
+    }
     ctx.globalAlpha = 1;
   }
 

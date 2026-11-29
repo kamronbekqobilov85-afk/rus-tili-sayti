@@ -1,5 +1,6 @@
 import { auth } from "../../../../auth";
 import { prisma } from "../../../../lib/prisma";
+import { gatesScore } from "../../../yugur/scoring";
 
 // Tezlik chegarasi: bir foydalanuvchi o'yin natijasini 5 soniyadan tez-tez yubora olmaydi
 const lastCall = new Map<string, number>();
@@ -11,7 +12,7 @@ function int(v: unknown, max: number): number | null {
 }
 
 // O'yin tugaganda natijani saqlaydi (faqat eng yaxshisi reytingga o'tadi).
-// Ball serverda qayta hisoblanadi: masofa + 50 × eshik. Qiymatlar ishonarli
+// Ball serverda qayta hisoblanadi: masofa + eshiklar uchun ball (har 5-eshikda ×2). Qiymatlar ishonarli
 // chegaradan oshsa, natija rad etiladi.
 export async function POST(req: Request) {
   const session = await auth();
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
   lastCall.set(userId, now);
   if (lastCall.size > 5000) lastCall.clear();
 
-  const score = distance + gates * 50;
+  const score = distance + gatesScore(gates);
 
   const existing = await prisma.runScore.findUnique({ where: { userId } });
   const isRecord = !existing || score > existing.bestScore;
