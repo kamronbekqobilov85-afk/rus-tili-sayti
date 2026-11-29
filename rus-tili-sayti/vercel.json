@@ -5,10 +5,6 @@
       "schedule": "0 15 * * *"
     },
     {
-      "path": "/api/cron/challenge-winner",
-      "schedule": "5 19 * * 0"
-    },
-    {
       "path": "/api/cron/practice-reminder?slot=morning",
       "schedule": "0 3 * * *"
     },
