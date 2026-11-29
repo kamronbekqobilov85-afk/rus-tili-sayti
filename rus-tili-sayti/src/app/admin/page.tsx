@@ -5,6 +5,7 @@ import PageHero, { HeroChip } from "../components/PageHero";
 import { card, pageShell } from "../components/ui";
 import FeedbackRow from "../components/FeedbackRow";
 import SeasonResetButton from "../components/SeasonResetButton";
+import ExamXpRevertButton from "../components/ExamXpRevertButton";
 import BroadcastForm from "../components/BroadcastForm";
 import XpMonitor, { type Range } from "../components/XpMonitor";
 import { auth } from "../../auth";
@@ -143,6 +144,15 @@ export default async function AdminPage({
             tushiriladi.
           </p>
           <SeasonResetButton />
+        </section>
+
+        <section className={`${card} mt-6 p-5`}>
+          <h2 className="text-lg font-extrabold text-slate-800">↩️ Imtihon ballini qaytarish</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Daraja imtihoni uchun hisobga qo&apos;shilgan ballni olib tashlaydi, reytinglar avvalgi holatga qaytadi.
+            Imtihon natijasi va darajasi saqlanadi. Bajarishdan oldin kimdan qancha olinishi ko&apos;rsatiladi.
+          </p>
+          <ExamXpRevertButton />
         </section>
 
         <section className={`${card} mt-6 p-5`}>

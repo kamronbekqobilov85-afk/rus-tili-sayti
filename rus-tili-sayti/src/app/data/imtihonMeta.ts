@@ -16,6 +16,11 @@ export const TIERS = [
 // Har bir o'tilgan daraja uchun hisobga qo'shiladigan ball (A1 50, A2 100, ... C2 300)
 export const TIER_POINTS = [50, 100, 150, 200, 250, 300] as const;
 
+// Imtihon darajalari uchun foydalanuvchi umumiy hisobiga ball qo'shilsinmi?
+// Hozircha O'CHIQ: imtihon balli faqat imtihon reytingida ko'rinadi, umumiy/haftalik
+// reytingga ta'sir qilmaydi. Qayta yoqish uchun true qiling.
+export const EXAM_AWARDS_XP = false;
+
 export const EXAM_TOTAL = TIERS.length * PER_TIER; // 30
 
 // Natija darajasi: ketma-ket nechta pog'ona muvaffaqiyatli o'tilgani (0..6)
