@@ -43,6 +43,7 @@ model User {
   pushSubscriptions PushSubscription[]
   runScore          RunScore?
   levelExam         LevelExam?
+  inviteLink        InviteLink?
   telegramLink      TelegramLink?
   group             Group?             @relation(fields: [groupId], references: [id], onDelete: SetNull)
 }
@@ -274,4 +275,31 @@ model LevelExam {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([score])
+}
+
+// Haftalik Challenge: har bir foydalanuvchining kanalga shaxsiy taklif havolasi
+model InviteLink {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  url       String   @unique
+  createdAt DateTime @default(now())
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joins ChannelJoin[]
+}
+
+// Shu havolalar orqali kanalga qo'shilgan odamlar (faqat Telegram ID saqlanadi)
+model ChannelJoin {
+  id         String    @id @default(cuid())
+  telegramId String    @unique // bir Telegram akkaunt faqat bir marta sanaladi
+  inviterId  String // taklif qilgan foydalanuvchi (userId)
+  linkId     String
+  joinedAt   DateTime
+  leftAt     DateTime? // kanaldan chiqib ketgan bo'lsa
+  status     String    @default("valid") // valid | self
+  createdAt  DateTime  @default(now())
+
+  link InviteLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([inviterId, joinedAt])
 }

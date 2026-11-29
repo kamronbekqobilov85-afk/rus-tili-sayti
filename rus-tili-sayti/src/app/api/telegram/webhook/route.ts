@@ -2,8 +2,11 @@ import { prisma } from "../../../../lib/prisma";
 import { tgSendMessage, tgIsChannelMember } from "../../../../lib/telegram";
 import { awardXp } from "../../../../lib/gamification";
 import { XP_TELEGRAM_BONUS } from "../../../data/achievements";
+import { getOrCreateInviteLink, parseChatMember, recordJoin, recordLeave } from "../../../../lib/channelChallenge";
+import type { TgChatMember } from "../../../../lib/channelChallenge";
 
 type TgUpdate = {
+  chat_member?: TgChatMember;
   message?: {
     text?: string;
     chat?: { id: number };
@@ -18,10 +21,47 @@ export async function POST(req: Request) {
   }
 
   const update = (await req.json().catch(() => null)) as TgUpdate | null;
+
+  // Kanalga qo'shilish/chiqish: kim kimning havolasi bilan kirganini hisoblaymiz
+  if (update?.chat_member) {
+    const channel = (process.env.TELEGRAM_CHANNEL_USERNAME || "@rustili24soat").replace("@", "").toLowerCase();
+    const uname = update.chat_member.chat?.username?.toLowerCase();
+    if (!uname || uname === channel) {
+      const ev = parseChatMember(update.chat_member);
+      try {
+        if (ev.kind === "join") await recordJoin(ev.telegramId, ev.link, ev.at);
+        else if (ev.kind === "leave") await recordLeave(ev.telegramId, ev.at);
+      } catch {
+        // Telegram qayta yubormasligi uchun doim 200 qaytaramiz
+      }
+    }
+    return Response.json({ ok: true });
+  }
+
   const text = update?.message?.text?.trim() ?? "";
   const chatId = update?.message?.chat?.id;
   const fromId = update?.message?.from?.id;
-  if (!text.startsWith("/start") || !chatId || !fromId) {
+  if (!chatId || !fromId) return Response.json({ ok: true });
+
+  // /link — saytga ulangan foydalanuvchiga shaxsiy kanal havolasini beradi
+  if (text.startsWith("/link")) {
+    const tl = await prisma.telegramLink.findFirst({ where: { telegramId: String(fromId) }, select: { userId: true } });
+    if (!tl) {
+      await tgSendMessage(chatId, "Avval saytdagi Challenge sahifasidan \"Telegram orqali tasdiqlash\" tugmasini bosing, so'ng /link yozing 🙂");
+      return Response.json({ ok: true });
+    }
+    const user = await prisma.user.findUnique({ where: { id: tl.userId }, select: { name: true } });
+    const made = await getOrCreateInviteLink(tl.userId, user?.name ?? "user");
+    await tgSendMessage(
+      chatId,
+      made.url
+        ? `🔗 Sizning shaxsiy havolangiz:\n${made.url}\n\nShu havola orqali kanalga qo'shilgan har bir odam sizga hisoblanadi. Sovrin uchun kamida 15 ta kerak!`
+        : "Hozir havola yaratib bo'lmadi, birozdan keyin qayta urinib ko'ring."
+    );
+    return Response.json({ ok: true });
+  }
+
+  if (!text.startsWith("/start")) {
     return Response.json({ ok: true });
   }
 
