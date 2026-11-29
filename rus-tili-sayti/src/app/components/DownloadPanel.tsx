@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import InstallGuide from "./InstallGuide";
-import { useInstallPrompt } from "./useInstallPrompt";
+import InstallFlow from "./InstallFlow";
 import { card } from "./ui";
 
 const SITE = "https://rus-tili-sayti.vercel.app";
@@ -11,9 +10,7 @@ const APK = `${SITE}/rus-tili.apk`;
 
 // «Yuklab olish» bo'limi: Android fayli, o'rnatish yo'riqnomasi va do'stlarga yuborish
 export default function DownloadPanel() {
-  const { available, install } = useInstallPrompt();
   const [copied, setCopied] = useState(false);
-  const [iosHint, setIosHint] = useState(false);
 
   const copy = async () => {
     try {
@@ -36,30 +33,8 @@ export default function DownloadPanel() {
         <h1 className="mt-3 text-2xl font-extrabold sm:text-3xl">Ilovani yuklab oling</h1>
         <p className="mt-1 text-sm text-white/90">Bepul · bir bosishda ochiladi · hisobingiz va ballaringiz saqlanadi</p>
 
-        <a
-          href="/rus-tili.apk"
-          download="Rus-tili.apk"
-          className="mx-auto mt-5 flex max-w-sm items-center justify-center gap-2 rounded-2xl border-b-4 border-slate-300 bg-white px-6 py-3.5 text-base font-extrabold text-indigo-700 shadow-lg transition active:translate-y-0.5 active:border-b-2"
-        >
-          🤖 Android ilovasini yuklab olish
-        </a>
-        <p className="mt-2 text-xs text-white/75">APK fayl · 2,5 MB · Android 7 va undan yuqori</p>
-
-        {available && (
-          <button
-            onClick={async () => setIosHint((await install()) === "ios")}
-            className="mx-auto mt-3 flex w-full max-w-sm items-center justify-center gap-2 rounded-2xl bg-white/15 px-6 py-3 text-base font-extrabold ring-1 ring-white/40 transition active:scale-[0.98]"
-          >
-            📲 Shu qurilmaga o&apos;rnatish
-          </button>
-        )}
-
-        {iosHint && (
-          <p className="mt-2 text-sm font-bold">👇 iPhone uchun pastdagi qadamlarni bajaring.</p>
-        )}
-
-        <div className="flex justify-center">
-          <InstallGuide />
+        <div className="mt-5 flex justify-center">
+          <InstallFlow />
         </div>
       </div>
 

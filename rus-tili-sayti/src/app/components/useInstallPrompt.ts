@@ -20,6 +20,19 @@ function isStandalone(): boolean {
   );
 }
 
+// Brauzer "o'rnatish mumkin" hodisasini sahifa yuklanishi bilanoq bir marta yuboradi.
+// Komponent hali ochilmagan bo'lsa ham yo'qolmasligi uchun shu yerda saqlab qo'yamiz.
+let savedPrompt: BeforeInstallPromptEvent | null = null;
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    savedPrompt = e as BeforeInstallPromptEvent;
+  });
+  window.addEventListener("appinstalled", () => {
+    savedPrompt = null;
+  });
+}
+
 // PWA sifatida o'rnatish imkoniyatini kuzatadi (Android/Chrome real prompt,
 // iOS Safari uchun "Bosh ekranga qo'shish" yo'riqnomasi kerakligini bildiradi)
 export function useInstallPrompt() {
@@ -29,6 +42,11 @@ export function useInstallPrompt() {
 
   useEffect(() => {
     if (isStandalone()) return;
+
+    if (savedPrompt) {
+      setDeferred(savedPrompt);
+      setAvailable(true);
+    }
 
     const onPrompt = (e: Event) => {
       e.preventDefault();
@@ -58,6 +76,7 @@ export function useInstallPrompt() {
     if (deferred) {
       await deferred.prompt();
       await deferred.userChoice;
+      savedPrompt = null; // bir marta ishlatiladi
       setDeferred(null);
       setAvailable(false);
       return "native";
