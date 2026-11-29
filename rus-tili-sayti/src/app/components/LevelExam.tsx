@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { EXAM_AWARDS_XP, TIERS, TIER_POINTS, levelLabel } from "../data/imtihonMeta";
+import { TIERS, TIER_POINTS, levelLabel } from "../data/imtihonMeta";
 import type { ExamQuestionPublic, ExamResult } from "../data/imtihonMeta";
 
 type ExamState =
@@ -194,7 +194,6 @@ export default function LevelExam() {
               <li>📈 Har keyingi savol oldingisidan qiyinroq</li>
               <li>🔍 Variantlar bir-biriga o&apos;xshash, diqqat bilan o&apos;qing</li>
               <li>🚫 Javobni tasdiqlagach o&apos;zgartirib bo&apos;lmaydi, orqaga qaytilmaydi</li>
-              {EXAM_AWARDS_XP && (
               <li>
                 🎁 Har bir o&apos;tilgan daraja uchun hisobingizga ball qo&apos;shiladi:
                 <span className="mt-1.5 flex flex-wrap gap-1.5">
@@ -205,7 +204,6 @@ export default function LevelExam() {
                   ))}
                 </span>
               </li>
-              )}
               <li>🤝 Tarjimon, lug&apos;at, sun&apos;iy intellekt yoki do&apos;stdan yordam olmasdan, o&apos;zingiz yeching</li>
               <li className="rounded-xl bg-amber-50 p-3 font-extrabold text-amber-800 ring-1 ring-amber-200">
                 ⚠️ Imtihonni faqat BIR marta topshirasiz. Qayta topshirib bo&apos;lmaydi.
@@ -336,7 +334,7 @@ export default function LevelExam() {
             <p className="text-xs font-bold text-slate-400">to&apos;g&apos;ri javob</p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-extrabold text-amber-800">
-                {EXAM_AWARDS_XP ? <>⭐ +{exam.result.xp} ball hisobingizga qo&apos;shildi</> : <>⭐ Imtihon balli: {exam.result.score}</>}
+                ⭐ +{exam.result.xp} ball hisobingizga qo&apos;shildi
               </span>
               {exam.result.rank !== null && <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-extrabold text-indigo-800">🏅 Reytingda {exam.result.rank}-o&apos;rin</span>}
             </div>

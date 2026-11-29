@@ -1,8 +1,7 @@
 import { auth } from "../../../../auth";
 import { prisma } from "../../../../lib/prisma";
 import { EXAM_TOTAL } from "../../../data/imtihonMeta";
-import { examRank, regradeExams, settleExam } from "../../../../lib/imtihon";
-import { EXAM_AWARDS_XP } from "../../../data/imtihonMeta";
+import { examRank, settleExam } from "../../../../lib/imtihon";
 
 type Row = {
   id: string;
@@ -29,15 +28,12 @@ export async function GET() {
 
   // Ball hisobga hali qo'shilmagan (masalan, avvalgi baholash qoidasi bilan topshirilgan)
   // tugatilgan imtihonlarni yangi qoida bo'yicha qayta hisoblab, ballini qo'shib chiqamiz
-  await regradeExams().catch(() => null);
-  if (EXAM_AWARDS_XP) {
-    const unsettled = await prisma.levelExam.findMany({
-      where: { finishedAt: { not: null }, xpAwarded: 0 },
-      select: { userId: true },
-      take: 200,
-    });
-    await Promise.all(unsettled.map((u) => settleExam(u.userId).catch(() => null)));
-  }
+  const unsettled = await prisma.levelExam.findMany({
+    where: { finishedAt: { not: null }, xpAwarded: 0 },
+    select: { userId: true },
+    take: 200,
+  });
+  await Promise.all(unsettled.map((u) => settleExam(u.userId).catch(() => null)));
 
   const top = await prisma.levelExam.findMany({
     where: { finishedAt: { not: null } },
