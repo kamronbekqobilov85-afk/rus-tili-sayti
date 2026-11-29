@@ -66,6 +66,13 @@ export default function UserMenu() {
             👤 Profil
           </Link>
           <Link
+            href="/yuklab"
+            onClick={() => setOpen(false)}
+            className="block rounded-xl px-3 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50"
+          >
+            📲 Ilovani yuklab olish
+          </Link>
+          <Link
             href="/reyting"
             onClick={() => setOpen(false)}
             className="block rounded-xl px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"

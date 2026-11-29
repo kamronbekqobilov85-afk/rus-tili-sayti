@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "./Header";
 import MysteryChest from "./MysteryChest";
-import ApkDownload from "./ApkDownload";
 import SuhbatBanner from "./SuhbatBanner";
 import { quotes, quoteOfTheDay } from "../data/quotes";
 import { getDisplayStats, DisplayStats } from "../data/stats";
@@ -318,6 +317,25 @@ export default function HomeClient({ counts }: { counts: Counts }) {
           </Link>
         )}
 
+        {/* Ilovani yuklab olish */}
+        <Link
+          href="/yuklab"
+          className="mt-3 flex items-center gap-3 rounded-2xl p-4 shadow-md transition active:scale-[0.98]"
+          style={{ background: "linear-gradient(90deg,#22c55e,#15803d)", color: "#fff" }}
+        >
+          <span className="text-4xl">📲</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-extrabold">Ilovani yuklab oling</span>
+            <span className="block text-sm opacity-90">Android · iPhone · kompyuter — bepul</span>
+          </span>
+          <span
+            className="shrink-0 rounded-xl px-3 py-2 text-sm font-extrabold"
+            style={{ background: "#fff", color: "#15803d" }}
+          >
+            ⬇️ Yuklash
+          </span>
+        </Link>
+
         {/* Ko'cha suhbati */}
         <SuhbatBanner />
 
@@ -406,8 +424,6 @@ export default function HomeClient({ counts }: { counts: Counts }) {
             ))}
           </div>
         </section>
-
-        <ApkDownload variant="card" />
 
         {/* Telegram kanal */}
         <a
