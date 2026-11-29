@@ -1,11 +1,22 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 // Havola Telegram, Instagram va boshqa joylarda ulashilganda ko'rinadigan rasm
 export const alt = "Rus tili — bepul va oson o'rganing";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function Image() {
+export default async function Image() {
+  // Ilovaning yuzi (logotip): fayl o'qib bo'lmasa, avvalgi matnli belgi ko'rsatiladi
+  let logo: string | null = null;
+  try {
+    const buf = await readFile(path.join(process.cwd(), "public", "icon-512.png"));
+    logo = `data:image/png;base64,${buf.toString("base64")}`;
+  } catch {
+    logo = null;
+  }
+
   const chip = {
     display: "flex",
     alignItems: "center",
@@ -53,8 +64,8 @@ export default function Image() {
             width: 300,
             height: 300,
             borderRadius: 70,
-            background: "rgba(255,255,255,0.16)",
-            border: "3px solid rgba(255,255,255,0.3)",
+            background: logo ? "transparent" : "rgba(255,255,255,0.16)",
+            border: logo ? "none" : "3px solid rgba(255,255,255,0.3)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -63,7 +74,11 @@ export default function Image() {
             transform: "rotate(8deg)",
           }}
         >
-          Я
+          {logo ? (
+            <img src={logo} width={300} height={300} alt="" style={{ borderRadius: 70 }} />
+          ) : (
+            "Я"
+          )}
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -73,15 +88,19 @@ export default function Image() {
               width: 76,
               height: 76,
               borderRadius: 22,
-              background: "linear-gradient(135deg,#a5b4fc,#f0abfc)",
-              border: "3px solid rgba(255,255,255,0.5)",
+              background: logo ? "transparent" : "linear-gradient(135deg,#a5b4fc,#f0abfc)",
+              border: logo ? "none" : "3px solid rgba(255,255,255,0.5)",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 34,
               fontWeight: 900,
             }}
           >
-            Ру
+            {logo ? (
+              <img src={logo} width={76} height={76} alt="" style={{ borderRadius: 22 }} />
+            ) : (
+              "Ру"
+            )}
           </div>
           <div style={{ display: "flex", fontSize: 44, fontWeight: 900 }}>Rus tili</div>
         </div>

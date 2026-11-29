@@ -40,7 +40,7 @@ export default function Header() {
         <nav className="max-w-5xl mx-auto flex items-center justify-between gap-2 px-4 py-3">
           <div className="flex flex-col items-start">
             <Link href="/" className="flex items-center gap-2">
-              <Image src="/icon-192.png" alt="" width={36} height={36} priority />
+              <Image src="/logo.png" alt="" width={36} height={36} priority />
               <span className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-emerald-600">
                 Rus tili
               </span>
