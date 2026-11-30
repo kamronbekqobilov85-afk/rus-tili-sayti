@@ -32,12 +32,85 @@ export async function tgIsChannelMember(telegramUserId: string | number): Promis
   }
 }
 
-export async function tgSetWebhook(url: string, secret: string) {
+export async function tgSetWebhook(url: string, secret?: string) {
   if (!BOT_TOKEN) return null;
   const res = await fetch(api("setWebhook"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, secret_token: secret }),
+    // chat_member xabarlari faqat aniq so'ralganda keladi (kanalga kim qo'shilganini sanash uchun)
+    body: JSON.stringify({
+      url,
+      ...(secret ? { secret_token: secret } : {}),
+      allowed_updates: ["message", "chat_member"],
+    }),
   });
   return res.json();
+}
+
+async function call<T>(method: string, body: object = {}): Promise<T | null> {
+  if (!BOT_TOKEN) return null;
+  try {
+    const res = await fetch(api(method), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    const data = await res.json();
+    return data?.ok ? (data.result as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Kanalga yangi shaxsiy taklif havolasi (bot kanal admini bo'lishi va havola yaratish huquqi kerak)
+export async function tgCreateInviteLink(name: string): Promise<string | null> {
+  const r = await call<{ invite_link: string }>("createChatInviteLink", { chat_id: CHANNEL, name });
+  return r?.invite_link ?? null;
+}
+
+export type BotStatus = {
+  token: boolean;
+  bot: string | null;
+  channel: string;
+  isAdmin: boolean;
+  canInvite: boolean;
+  webhookUrl: string | null;
+  tracksMembers: boolean;
+  lastError: string | null;
+};
+
+export async function tgBotStatus(): Promise<BotStatus> {
+  const empty: BotStatus = {
+    token: !!BOT_TOKEN,
+    bot: null,
+    channel: CHANNEL,
+    isAdmin: false,
+    canInvite: false,
+    webhookUrl: null,
+    tracksMembers: false,
+    lastError: null,
+  };
+  const me = await call<{ id: number; username: string }>("getMe");
+  if (!me) return empty;
+  const [member, hook] = await Promise.all([
+    call<{ status: string; can_invite_users?: boolean }>("getChatMember", { chat_id: CHANNEL, user_id: me.id }),
+    call<{ url?: string; allowed_updates?: string[]; last_error_message?: string }>("getWebhookInfo"),
+  ]);
+  const isAdmin = member?.status === "administrator" || member?.status === "creator";
+  return {
+    ...empty,
+    bot: me.username,
+    isAdmin,
+    canInvite: isAdmin && member?.can_invite_users !== false,
+    webhookUrl: hook?.url || null,
+    tracksMembers: !!hook?.allowed_updates?.includes("chat_member"),
+    lastError: hook?.last_error_message ?? null,
+  };
+}
+
+// Berilgan chat bizning kanalimizmi?
+export function isOurChannel(chat: { id: number; username?: string }): boolean {
+  const c = CHANNEL.replace(/^@/, "").toLowerCase();
+  return chat.username?.toLowerCase() === c || String(chat.id) === CHANNEL;
 }

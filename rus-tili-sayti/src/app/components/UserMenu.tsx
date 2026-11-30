@@ -66,6 +66,13 @@ export default function UserMenu() {
             👤 Profil
           </Link>
           <Link
+            href="/taklif"
+            onClick={() => setOpen(false)}
+            className="block rounded-xl px-3 py-2 text-sm font-bold text-fuchsia-700 hover:bg-fuchsia-50"
+          >
+            🎁 Premium yutish: taklif challenge
+          </Link>
+          <Link
             href="/yuklab"
             onClick={() => setOpen(false)}
             className="block rounded-xl px-3 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50"

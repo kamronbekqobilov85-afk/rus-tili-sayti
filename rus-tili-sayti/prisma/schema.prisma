@@ -275,3 +275,22 @@ model LevelExam {
 
   @@index([score])
 }
+
+// --- 10 kunlik taklif challenge: Telegram kanalga shaxsiy havola orqali qo'shilganlar ---
+
+// Har bir foydalanuvchining kanalga shaxsiy taklif havolasi (bot yaratadi)
+model ChannelInvite {
+  userId    String   @id
+  link      String   @unique
+  createdAt DateTime @default(now())
+}
+
+// Kanalga shu havola orqali qo'shilgan odam (har bir Telegram foydalanuvchisi faqat bir marta hisoblanadi)
+model ChannelJoin {
+  telegramId String    @id
+  inviterId  String
+  joinedAt   DateTime  @default(now())
+  leftAt     DateTime?
+
+  @@index([inviterId])
+}

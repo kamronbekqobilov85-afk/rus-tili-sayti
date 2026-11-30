@@ -5,6 +5,7 @@ import Link from "next/link";
 import Header from "./Header";
 import MysteryChest from "./MysteryChest";
 import SuhbatBanner from "./SuhbatBanner";
+import InviteBanner from "./InviteBanner";
 import { quotes, quoteOfTheDay } from "../data/quotes";
 import { getDisplayStats, DisplayStats } from "../data/stats";
 import { getDueIds } from "../data/gapSrs";
@@ -316,6 +317,9 @@ export default function HomeClient({ counts }: { counts: Counts }) {
             <span className="text-xl font-bold text-amber-700">→</span>
           </Link>
         )}
+
+        {/* 10 kunlik taklif challenge */}
+        <InviteBanner />
 
         {/* Ilovani yuklab olish */}
         <Link

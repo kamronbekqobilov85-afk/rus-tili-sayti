@@ -9,6 +9,7 @@ import PageHero, { HeroChip } from "../components/PageHero";
 import { card, pageShell } from "../components/ui";
 import { nextMondayTashkent, formatCountdown } from "../data/challenge";
 import TelegramVerifyButton from "../components/TelegramVerifyButton";
+import InviteBanner from "../components/InviteBanner";
 
 type Row = { id: string; name: string | null; image: string | null; xp: number };
 
@@ -83,6 +84,8 @@ export default function ChallengePage() {
           <HeroChip>✅ Hozir faol</HeroChip>
           <HeroChip>⏳ {countdown} qoldi</HeroChip>
         </PageHero>
+
+        <InviteBanner />
 
         {/* Sovrin banneri */}
         <div className="relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 p-5 text-center text-white shadow-lg">

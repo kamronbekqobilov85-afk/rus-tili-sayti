@@ -5,6 +5,7 @@ import Image from "next/image";
 import { signIn } from "next-auth/react";
 import ServiceWorkerRegister from "./ServiceWorkerRegister";
 import InstallFlow from "./InstallFlow";
+import { isTelegramEnv } from "./TelegramWebApp";
 
 const SKIP_KEY = "rus-tili-install-step-done";
 
@@ -30,7 +31,14 @@ export default function SignInGate() {
     } catch {
       // localStorage mavjud emas
     }
-    setStep(isStandalone() || done ? "signin" : "install");
+    let invited = false;
+    try {
+      invited =
+        !!new URLSearchParams(window.location.search).get("ref") || !!localStorage.getItem("pendingReferral");
+    } catch {
+      // e'tiborsiz
+    }
+    setStep(isStandalone() || done || (invited && !isTelegramEnv()) ? "signin" : "install");
 
     const onInstalled = () => {
       try {

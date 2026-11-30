@@ -11,6 +11,17 @@ const SITE = `https://${HOST}`;
 
 type Platform = "android" | "ios" | "desktop";
 
+// Do'stining havolasi bilan kelgan bo'lsa, boshqa brauzerga o'tganda ham taklif kodi saqlansin
+function refQuery(): string {
+  try {
+    const code =
+      new URLSearchParams(window.location.search).get("ref") || localStorage.getItem("pendingReferral");
+    return code ? `?ref=${encodeURIComponent(code)}` : "";
+  } catch {
+    return "";
+  }
+}
+
 function detectPlatform(ua: string): Platform {
   if (/iphone|ipad|ipod/i.test(ua)) return "ios";
   if (/Android/i.test(ua)) return "android";
@@ -95,19 +106,20 @@ export default function InstallFlow() {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(SITE);
+      await navigator.clipboard.writeText(`${SITE}/${refQuery()}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      window.prompt("Havolani nusxalang:", SITE);
+      window.prompt("Havolani nusxalang:", `${SITE}/${refQuery()}`);
     }
   };
 
   const openInTelegramBrowser = () => {
     const tg = (window as unknown as { Telegram?: { WebApp?: { openLink?: (u: string, o?: object) => void } } })
       .Telegram?.WebApp;
-    if (tg?.openLink) tg.openLink(`${SITE}/yuklab`, { try_browser: true });
-    else window.open(`${SITE}/yuklab`, "_blank");
+    const url = `${SITE}/yuklab${refQuery()}`;
+    if (tg?.openLink) tg.openLink(url, { try_browser: true });
+    else window.open(url, "_blank");
   };
 
   const wrap = "w-full max-w-md rounded-3xl bg-white p-4 text-left text-slate-800 shadow-xl ring-1 ring-slate-200 sm:p-5";
@@ -128,8 +140,9 @@ export default function InstallFlow() {
 
   // ---------- Ilova ichidagi brauzer: avval haqiqiy brauzerga o'tish kerak ----------
   if (inApp) {
-    const intent = `intent://${HOST}/yuklab#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(
-      `${SITE}/yuklab`
+    const ref = refQuery();
+    const intent = `intent://${HOST}/yuklab${ref}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(
+      `${SITE}/yuklab${ref}`
     )};end`;
     return (
       <div className={wrap}>

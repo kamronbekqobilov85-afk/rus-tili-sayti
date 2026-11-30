@@ -7,6 +7,7 @@ import FeedbackRow from "../components/FeedbackRow";
 import SeasonResetButton from "../components/SeasonResetButton";
 import BroadcastForm from "../components/BroadcastForm";
 import XpMonitor, { type Range } from "../components/XpMonitor";
+import InviteAdmin from "../components/InviteAdmin";
 import { auth } from "../../auth";
 import { prisma, daysAgo } from "../../lib/prisma";
 
@@ -133,6 +134,8 @@ export default async function AdminPage({
           />
           <StatCard icon="💬" value={newFeedbackCount} label="Yangi xabarlar" color="text-rose-600" />
         </div>
+
+        <InviteAdmin />
 
         <XpMonitor range={range} />
 
