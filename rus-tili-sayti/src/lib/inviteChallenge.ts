@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { tgMemberState } from "./telegram";
 import { CHALLENGE_END_MS, CHALLENGE_START_MS, INVITE_CHALLENGE } from "../app/data/inviteChallenge";
 
 export type Standing = {
@@ -6,64 +7,89 @@ export type Standing = {
   name: string | null;
   email: string | null;
   image: string | null;
-  app: number; // challenge davrida havola orqali ro'yxatdan o'tgan yangi foydalanuvchilar
-  activeApp: number; // ulardan kamida bitta mashq qilganlari (soxta hisoblarni aniqlash uchun)
-  channel: number; // shaxsiy havola orqali kanalga qo'shilib, hozir ham kanalda turganlar
+  channel: number; // shaxsiy havola orqali qo'shilib, hozir ham kanalda turganlar
+  left: number; // qo'shilib, keyin chiqib ketganlar
+  burst: boolean; // 10 daqiqada 10+ odam qo'shilgan (tekshirish kerak)
   eligible: boolean;
 };
 
-type Tally = { app: number; activeApp: number; channel: number; lastAt: number };
+const window = () => ({ gte: new Date(CHALLENGE_START_MS), lt: new Date(CHALLENGE_END_MS) });
 
-// Reyting: avval ilovaga taklif soni, tenglikda shu songa oldinroq yetgan odam yuqorida
+function hasBurst(times: number[]): boolean {
+  const t = [...times].sort((a, b) => a - b);
+  for (let i = 9; i < t.length; i++) if (t[i] - t[i - 9] <= 10 * 60_000) return true;
+  return false;
+}
+
+// Reyting: kanalga eng ko'p taklif qilgan yuqorida; tenglikda shu songa oldinroq yetgan
 export async function challengeStandings(): Promise<Standing[]> {
-  const range = { gte: new Date(CHALLENGE_START_MS), lt: new Date(CHALLENGE_END_MS) };
+  const joins = await prisma.channelJoin.findMany({
+    where: { joinedAt: window() },
+    select: { inviterId: true, joinedAt: true, leftAt: true },
+  });
 
-  const [invited, joins] = await Promise.all([
-    prisma.user.findMany({
-      where: { referredBy: { not: null }, createdAt: range },
-      select: { referredBy: true, createdAt: true, xp: true },
-    }),
-    prisma.channelJoin.findMany({
-      where: { joinedAt: range, leftAt: null },
-      select: { inviterId: true },
-    }),
-  ]);
-
-  const map = new Map<string, Tally>();
-  const get = (id: string): Tally => {
-    let v = map.get(id);
+  const map = new Map<string, { channel: number; left: number; lastAt: number; times: number[] }>();
+  for (const j of joins) {
+    let v = map.get(j.inviterId);
     if (!v) {
-      v = { app: 0, activeApp: 0, channel: 0, lastAt: 0 };
-      map.set(id, v);
+      v = { channel: 0, left: 0, lastAt: 0, times: [] };
+      map.set(j.inviterId, v);
     }
-    return v;
-  };
-  for (const u of invited) {
-    const v = get(u.referredBy as string);
-    v.app += 1;
-    if (u.xp > 0) v.activeApp += 1;
-    v.lastAt = Math.max(v.lastAt, u.createdAt.getTime());
+    v.times.push(j.joinedAt.getTime());
+    if (j.leftAt) {
+      v.left += 1;
+    } else {
+      v.channel += 1;
+      v.lastAt = Math.max(v.lastAt, j.joinedAt.getTime());
+    }
   }
-  for (const j of joins) get(j.inviterId).channel += 1;
 
   const users = await prisma.user.findMany({
     where: { id: { in: Array.from(map.keys()) } },
     select: { id: true, name: true, email: true, image: true },
   });
 
-  const rows = users.map((u) => ({ user: u, tally: map.get(u.id) as Tally }));
-  rows.sort(
-    (a, b) => b.tally.app - a.tally.app || a.tally.lastAt - b.tally.lastAt || b.tally.channel - a.tally.channel
-  );
+  const rows = users.map((user) => ({ user, v: map.get(user.id)! }));
+  rows.sort((a, b) => b.v.channel - a.v.channel || a.v.lastAt - b.v.lastAt);
 
-  return rows.map(({ user, tally }) => ({
+  return rows.map(({ user, v }) => ({
     userId: user.id,
     name: user.name,
     email: user.email,
     image: user.image,
-    app: tally.app,
-    activeApp: tally.activeApp,
-    channel: tally.channel,
-    eligible: tally.app >= INVITE_CHALLENGE.minInvites,
+    channel: v.channel,
+    left: v.left,
+    burst: hasBurst(v.times),
+    eligible: v.channel >= INVITE_CHALLENGE.minInvites,
   }));
+}
+
+// Har bir qo'shilgan odam hali ham kanaldami — Telegramdan qayta so'raymiz.
+// Telegram javob bermagan holatda hech narsa o'zgartirilmaydi.
+export async function verifyJoins(): Promise<{ checked: number; left: number; returned: number; unknown: number }> {
+  const joins = await prisma.channelJoin.findMany({
+    where: { joinedAt: window() },
+    select: { telegramId: true, leftAt: true },
+  });
+  const res = { checked: 0, left: 0, returned: 0, unknown: 0 };
+  for (let i = 0; i < joins.length; i += 15) {
+    await Promise.all(
+      joins.slice(i, i + 15).map(async (j) => {
+        const state = await tgMemberState(j.telegramId);
+        if (state === null) {
+          res.unknown += 1;
+          return;
+        }
+        res.checked += 1;
+        if (!state && !j.leftAt) {
+          res.left += 1;
+          await prisma.channelJoin.update({ where: { telegramId: j.telegramId }, data: { leftAt: new Date() } });
+        } else if (state && j.leftAt) {
+          res.returned += 1;
+          await prisma.channelJoin.update({ where: { telegramId: j.telegramId }, data: { leftAt: null } });
+        }
+      })
+    );
+  }
+  return res;
 }

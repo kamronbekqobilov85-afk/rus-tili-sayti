@@ -114,3 +114,14 @@ export function isOurChannel(chat: { id: number; username?: string }): boolean {
   const c = CHANNEL.replace(/^@/, "").toLowerCase();
   return chat.username?.toLowerCase() === c || String(chat.id) === CHANNEL;
 }
+
+// Odam kanaldami: true / false, Telegram javob bermasa null (hech narsa o'zgartirmaslik uchun)
+export async function tgMemberState(telegramUserId: string): Promise<boolean | null> {
+  const r = await call<{ status: string; is_member?: boolean }>("getChatMember", {
+    chat_id: CHANNEL,
+    user_id: Number(telegramUserId),
+  });
+  if (!r) return null;
+  if (r.status === "restricted") return !!r.is_member;
+  return r.status === "member" || r.status === "administrator" || r.status === "creator";
+}

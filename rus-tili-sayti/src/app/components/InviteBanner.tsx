@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CHALLENGE_END_MS, INVITE_CHALLENGE, challengeStatus, timeLeft } from "../data/inviteChallenge";
+import {
+  CHALLENGE_END_MS,
+  CHALLENGE_START_MS,
+  INVITE_CHALLENGE,
+  challengeStatus,
+  timeLeft,
+} from "../data/inviteChallenge";
 
 // Challenge davom etayotgan paytda ko'rinadigan banner (tugagach yana 3 kun g'olibni ko'rish uchun)
 export default function InviteBanner() {
@@ -31,12 +37,15 @@ export default function InviteBanner() {
           </span>
           <span className="block text-sm font-semibold opacity-95">
             {status === "ended"
-              ? "10 kunlik taklif challenge tugadi"
-              : `${INVITE_CHALLENGE.days} kunda ${INVITE_CHALLENGE.minInvites}+ do'st taklif qiling`}
+              ? "10 kunlik challenge tugadi"
+              : `Kanalga ${INVITE_CHALLENGE.minInvites}+ odam taklif qiling`}
           </span>
-          {status === "active" && (
+          {status !== "ended" && (
             <span className="mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold" style={{ background: "rgba(0,0,0,.25)" }}>
-              ⏳ {timeLeft(CHALLENGE_END_MS - now)} qoldi
+              ⏳{" "}
+              {status === "soon"
+                ? `Boshlanishiga ${timeLeft(CHALLENGE_START_MS - now)}`
+                : `${timeLeft(CHALLENGE_END_MS - now)} qoldi`}
             </span>
           )}
         </span>

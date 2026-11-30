@@ -1,6 +1,7 @@
 import { auth } from "../../../../auth";
 import { prisma } from "../../../../lib/prisma";
 import { tgCreateInviteLink } from "../../../../lib/telegram";
+import { challengeStatus } from "../../../data/inviteChallenge";
 
 // Foydalanuvchi uchun kanalga shaxsiy taklif havolasi (bir marta yaratiladi)
 export async function POST() {
@@ -12,6 +13,12 @@ export async function POST() {
 
   const existing = await prisma.channelInvite.findUnique({ where: { userId } });
   if (existing) return Response.json({ ok: true, link: existing.link });
+
+  // Challenge boshlanmaguncha havola berilmaydi (oldin qo'shilganlar sanalmay qolmasin).
+  // Admin sinov uchun istalgan vaqtda yarata oladi.
+  if (challengeStatus() !== "active" && session.user.role !== "admin") {
+    return Response.json({ ok: false, error: challengeStatus() }, { status: 403 });
+  }
 
   const link = await tgCreateInviteLink(`rt-${userId.slice(-20)}`);
   if (!link) {

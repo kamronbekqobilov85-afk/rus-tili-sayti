@@ -347,7 +347,7 @@ export default function HomeClient({ counts }: { counts: Counts }) {
         <MysteryChest />
 
         {/* Kunlik vazifalar */}
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid gap-3">
           <Link
             href="/kunlik"
             className="flex flex-col rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-3.5 transition active:scale-[0.98]"
@@ -355,14 +355,6 @@ export default function HomeClient({ counts }: { counts: Counts }) {
             <span className="text-3xl">⚡</span>
             <span className="mt-2 font-extrabold text-violet-900">Kunlik mini-mashq</span>
             <span className="mt-0.5 text-xs leading-snug text-violet-800/80">5 ta tezkor savol — bonus ball</span>
-          </Link>
-          <Link
-            href="/challenge"
-            className="flex flex-col rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-3.5 transition active:scale-[0.98]"
-          >
-            <span className="text-3xl">🏆</span>
-            <span className="mt-2 font-extrabold text-rose-900">Haftalik Challenge</span>
-            <span className="mt-0.5 text-xs leading-snug text-rose-800/80">1-o&apos;rin — Telegram Premium!</span>
           </Link>
         </div>
 

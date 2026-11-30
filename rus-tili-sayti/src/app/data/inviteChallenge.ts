@@ -1,10 +1,12 @@
-// 10 kunlik taklif challenge sozlamalari (client va serverda ishlatiladi).
+// 10 kunlik Premium challenge sozlamalari (client va serverda ishlatiladi).
 // Sanani yoki talabni o'zgartirish uchun shu yerni tahrirlang.
 export const INVITE_CHALLENGE = {
-  start: "2026-11-30T00:00:00+05:00", // Toshkent vaqti
+  id: "invite-2026-12", // g'olib shu nom bilan saqlanadi
+  start: "2026-12-01T00:00:00+05:00", // Toshkent vaqti
   days: 10,
-  minInvites: 15, // g'olib bo'lish uchun kamida shuncha odam taklif qilish kerak
+  minInvites: 20, // g'olib bo'lish uchun kanalga kamida shuncha odam taklif qilish kerak
   prize: "Telegram Premium",
+  channelUrl: "https://t.me/rustili24soat",
 };
 
 export const CHALLENGE_START_MS = new Date(INVITE_CHALLENGE.start).getTime();
@@ -28,4 +30,10 @@ export function timeLeft(ms: number): string {
   if (d > 0) return `${d} kun ${h} soat`;
   if (h > 0) return `${h} soat ${m} daqiqa`;
   return `${m} daqiqa`;
+}
+
+// Toshkent vaqti bo'yicha "kk.oo"
+export function tashkentDay(ms: number): string {
+  const d = new Date(ms + 5 * 60 * 60 * 1000);
+  return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }

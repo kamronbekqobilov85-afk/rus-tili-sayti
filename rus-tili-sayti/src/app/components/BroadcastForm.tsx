@@ -110,7 +110,7 @@ export default function BroadcastForm() {
           <option value="/">Bosilganda: Bosh sahifa</option>
           <option value="/yugur">Bosilganda: So&apos;z Poygasi</option>
           <option value="/kunlik">Bosilganda: Kunlik mini-mashq</option>
-          <option value="/challenge">Bosilganda: Haftalik Challenge</option>
+          <option value="/taklif">Bosilganda: Premium challenge</option>
           <option value="/reyting">Bosilganda: Reyting</option>
         </select>
       </div>

@@ -1,11 +1,11 @@
 import { auth } from "../../../auth";
 import { prisma } from "../../../lib/prisma";
-import { ensureReferralCode } from "../../../lib/gamification";
 import { challengeStandings } from "../../../lib/inviteChallenge";
+import { INVITE_CHALLENGE } from "../../data/inviteChallenge";
 
 export const dynamic = "force-dynamic";
 
-// Challenge sahifasi uchun: mening natijam, havolalarim va reyting (boshqalarning emaili yuborilmaydi)
+// Challenge sahifasi uchun: mening natijam, havolam, reyting va tasdiqlangan g'olib (emaillar yuborilmaydi)
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -13,10 +13,13 @@ export async function GET() {
   }
   const userId = session.user.id;
 
-  const [standings, referralCode, channelInvite] = await Promise.all([
+  const [standings, channelInvite, winner] = await Promise.all([
     challengeStandings(),
-    ensureReferralCode(userId),
     prisma.channelInvite.findUnique({ where: { userId }, select: { link: true } }),
+    prisma.challengeWinner.findUnique({
+      where: { id: INVITE_CHALLENGE.id },
+      select: { name: true, image: true, count: true },
+    }),
   ]);
 
   const myIndex = standings.findIndex((s) => s.userId === userId);
@@ -26,17 +29,16 @@ export async function GET() {
     ok: true,
     me: {
       id: userId,
-      app: mine?.app ?? 0,
+      isAdmin: session.user.role === "admin",
       channel: mine?.channel ?? 0,
       rank: myIndex >= 0 ? myIndex + 1 : null,
-      referralCode,
       channelLink: channelInvite?.link ?? null,
     },
+    winner,
     top: standings.slice(0, 20).map((s) => ({
       id: s.userId,
       name: s.name,
       image: s.image,
-      app: s.app,
       channel: s.channel,
       eligible: s.eligible,
     })),

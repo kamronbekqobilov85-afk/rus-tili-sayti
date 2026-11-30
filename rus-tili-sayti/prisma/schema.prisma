@@ -294,3 +294,13 @@ model ChannelJoin {
 
   @@index([inviterId])
 }
+
+// Premium challenge g'olibi (admin tasdiqlagandan keyin yoziladi)
+model ChallengeWinner {
+  id          String   @id // challenge nomi
+  userId      String
+  name        String?
+  image       String?
+  count       Int
+  confirmedAt DateTime @default(now())
+}
