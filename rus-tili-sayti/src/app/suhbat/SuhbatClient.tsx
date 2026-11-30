@@ -1,5 +1,6 @@
 "use client";
 
+import SectionRating from "../components/SectionRating";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PageHero, { HeroChip } from "../components/PageHero";
 import { card, btnPrimary, btnSecondary } from "../components/ui";
@@ -159,6 +160,7 @@ export default function SuhbatClient({
         </HeroChip>
         <HeroChip>🔓 Ochiq</HeroChip>
       </PageHero>
+      <SectionRating section="suhbat" />
 
       {bonus > 0 && (
         <p className="mt-4 rounded-2xl bg-amber-100 p-3 text-center text-sm font-extrabold text-amber-800">

@@ -31,6 +31,7 @@ export async function GET() {
       id: userId,
       isAdmin: session.user.role === "admin",
       channel: mine?.channel ?? 0,
+      bonus: mine?.bonus ?? 0,
       rank: myIndex >= 0 ? myIndex + 1 : null,
       channelLink: channelInvite?.link ?? null,
     },
@@ -40,6 +41,8 @@ export async function GET() {
       name: s.name,
       image: s.image,
       channel: s.channel,
+      bonus: s.bonus,
+      total: s.total,
       eligible: s.eligible,
     })),
   });

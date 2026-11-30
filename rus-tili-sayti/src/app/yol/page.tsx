@@ -1,5 +1,6 @@
 "use client";
 
+import SectionRating from "../components/SectionRating";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "../components/Header";
@@ -66,6 +67,7 @@ export default function YolPage() {
             ⭐ {totalStarsAll(p)} / {totalLessons * MAX_STARS}
           </HeroChip>
         </PageHero>
+        <SectionRating section="yol" />
 
         <Link
           href="/yol/takrorlash"

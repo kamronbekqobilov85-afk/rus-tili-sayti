@@ -1,5 +1,6 @@
 "use client";
 
+import SectionRating from "../components/SectionRating";
 import { useState, useMemo } from "react";
 import Header from "../components/Header";
 import PageHero, { SessionBar } from "../components/PageHero";
@@ -93,6 +94,7 @@ export default function YozishPage() {
           title="Yozish mashqi"
           desc="O'zbekcha so'zni o'qing va uning ruscha tarjimasini kirill harflarida yozing. Har mashqda 20 ta so'z."
         />
+        <SectionRating section="yozish" />
 
         {!finished ? (
           <div className={`${card} mt-4 p-5 sm:p-6`}>

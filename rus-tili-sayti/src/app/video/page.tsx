@@ -1,4 +1,5 @@
 "use client";
+import SectionRating from "../components/SectionRating";
 import { useState, useEffect, useRef } from "react";
 import Header from "../components/Header";
 import PageHero, { HeroChip } from "../components/PageHero";
@@ -210,6 +211,7 @@ export default function VideoPage() {
         <PageHero icon={cat.icon} title={`Ruscha ${cat.label.toLowerCase()}`} desc={cat.desc}>
           <HeroChip>{list.length} ta video</HeroChip>
         </PageHero>
+        <SectionRating section="video" />
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           {categories.map((c) => {

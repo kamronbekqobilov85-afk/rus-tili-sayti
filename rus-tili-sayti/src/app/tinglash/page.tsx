@@ -1,5 +1,6 @@
 "use client";
 
+import SectionRating from "../components/SectionRating";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import Header from "../components/Header";
 import PageHero, { SessionBar } from "../components/PageHero";
@@ -97,6 +98,7 @@ export default function TinglashPage() {
           title="Tinglab tushunish"
           desc="Ruscha gapni eshiting va to'g'ri tarjimasini tanlang. Har mashqda 10 ta gap."
         />
+        <SectionRating section="tinglash" />
 
         {!speechSupported ? (
           <div className={`${card} mt-4 p-8 text-center`}>

@@ -1,5 +1,6 @@
 "use client";
 
+import SectionRating from "../components/SectionRating";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "../components/Header";
@@ -33,6 +34,7 @@ export default function GrammatikaPage() {
             ✅ {completedCount} / {totalCount} o'tildi
           </HeroChip>
         </PageHero>
+        <SectionRating section="grammatika" />
 
         <div className={`${card} mt-4 p-4`}>
           <div className="mb-2 flex items-center justify-between text-sm font-bold">

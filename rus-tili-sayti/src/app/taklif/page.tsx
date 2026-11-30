@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Header from "../components/Header";
 import TelegramVerifyButton from "../components/TelegramVerifyButton";
+import { SectionBoard } from "../components/SectionRating";
 import { card, pageShell } from "../components/ui";
 import {
   CHALLENGE_END_MS,
@@ -14,9 +15,17 @@ import {
   timeLeft,
 } from "../data/inviteChallenge";
 
-type Row = { id: string; name: string | null; image: string | null; channel: number; eligible: boolean };
+type Row = {
+  id: string;
+  name: string | null;
+  image: string | null;
+  channel: number;
+  bonus: number;
+  total: number;
+  eligible: boolean;
+};
 type Data = {
-  me: { id: string; isAdmin: boolean; channel: number; rank: number | null; channelLink: string | null };
+  me: { id: string; isAdmin: boolean; channel: number; bonus: number; rank: number | null; channelLink: string | null };
   winner: { name: string | null; image: string | null; count: number } | null;
   top: Row[];
 };
@@ -205,7 +214,14 @@ export default function TaklifPage() {
               ? "✅ Shart bajarildi! Endi eng ko'p taklif qilgan bo'lish uchun davom eting."
               : `Shartgacha yana ${min - mine} ta odam kerak (${mine}/${min}).`}
           </p>
+          {(data?.me.bonus ?? 0) > 0 && (
+            <p className="mt-1 text-sm font-bold text-amber-700">
+              ⭐ Bo&apos;lim yetakchiligi: +{data?.me.bonus} (hozircha, oxirida aniqlanadi)
+            </p>
+          )}
         </div>
+
+        <SectionBoard />
 
         {/* Reyting */}
         <h2 className="mt-6 text-lg font-extrabold text-slate-800">🏅 Reyting</h2>
@@ -229,10 +245,14 @@ export default function TaklifPage() {
                 <span className="block truncate font-bold text-slate-700">
                   {r.name || "Noma'lum"} {r.id === data.me.id && <span className="text-indigo-600">(siz)</span>}
                 </span>
-                {r.eligible && <span className="block text-xs font-bold text-green-600">✅ shart bajarilgan</span>}
+                <span className="block text-xs font-bold text-slate-400">
+                  📢 {r.channel}
+                  {r.bonus > 0 && <span className="text-amber-600"> · ⭐ +{r.bonus} bonus</span>}
+                  {r.eligible && <span className="text-green-600"> · ✅ shart bajarilgan</span>}
+                </span>
               </span>
               <span className="shrink-0 rounded-full bg-sky-100 px-3 py-1 text-sm font-extrabold text-sky-700">
-                {r.channel}
+                {r.total}
               </span>
             </div>
           ))}
@@ -249,6 +269,10 @@ export default function TaklifPage() {
             <li>Faqat shaxsiy havola orqali yangi qo&apos;shilgan odam sanaladi, har bir odam bir marta.</li>
             <li>
               Avvaldan obuna bo&apos;lganlar, o&apos;zingiz va kanalga havolasiz (qidiruv orqali) kirganlar sanalmaydi.
+            </li>
+            <li>
+              Har bir bo&apos;limda 1-o&apos;rin egasiga challenge oxirida +1 taklif qo&apos;shiladi. Eng kam {min} talik
+              shart faqat kanalga qo&apos;shilgan haqiqiy odamlar bilan bajariladi.
             </li>
             <li>Kanaldan chiqib ketgan odam hisobdan olinadi. Muddat oxirida hammasi qayta tekshiriladi.</li>
             <li>Soxta hisoblar aniqlansa, ishtirokchi chetlatiladi. G&apos;olibni admin tasdiqlaydi.</li>

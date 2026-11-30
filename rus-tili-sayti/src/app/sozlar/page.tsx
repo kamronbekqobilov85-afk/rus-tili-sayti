@@ -1,5 +1,6 @@
 "use client";
 
+import SectionRating from "../components/SectionRating";
 import { useState, useMemo, useEffect } from "react";
 import Header from "../components/Header";
 import Flashcard from "../components/Flashcard";
@@ -198,6 +199,7 @@ export default function SozlarPage() {
             <HeroChip>{words.length.toLocaleString("ru-RU")} ta so'z</HeroChip>
             {srsStats && <HeroChip>✅ {srsStats.learnedCount} ta o'rganilgan</HeroChip>}
           </PageHero>
+        <SectionRating section="sozlar" />
 
           <button
             onClick={() => selectMode("test")}

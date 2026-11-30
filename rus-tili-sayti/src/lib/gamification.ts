@@ -109,7 +109,7 @@ export async function todayXpOf(userId: string): Promise<number> {
 export async function awardXp(
   userId: string,
   amount: number,
-  opts?: { isReferral?: boolean; source?: string }
+  opts?: { isReferral?: boolean; source?: string; section?: string }
 ) {
   const date = todayStr();
   const isReferral = opts?.isReferral ?? false;
@@ -122,7 +122,12 @@ export async function awardXp(
 
   // Nazorat uchun hodisani yozib qo'yamiz (xato bo'lsa ball berishga xalaqit qilmaydi)
   await prisma.xpEvent
-    .create({ data: { userId, amount, source: opts?.source ?? (isReferral ? "referral" : "other") } })
+    .create({ data: {
+        userId,
+        amount,
+        source: opts?.source ?? (isReferral ? "referral" : "other"),
+        section: opts?.section,
+      } })
     .catch(() => {});
 
   const stat = await prisma.dailyStat.upsert({

@@ -52,7 +52,7 @@ export default async function InviteAdmin() {
 
       <InviteAdminActions
         ended={status === "ended"}
-        candidate={top ? { userId: top.userId, name: top.name || "Noma'lum", count: top.channel } : null}
+        candidate={top ? { userId: top.userId, name: top.name || "Noma'lum", count: top.total } : null}
         confirmed={!!winner}
       />
 
@@ -65,7 +65,9 @@ export default async function InviteAdmin() {
               <tr className="text-left text-xs font-extrabold uppercase text-slate-400">
                 <th className="py-2 pr-2">#</th>
                 <th className="py-2 pr-2">Kim</th>
+                <th className="py-2 pr-2">Jami</th>
                 <th className="py-2 pr-2">Kanalda</th>
+                <th className="py-2 pr-2">Bonus</th>
                 <th className="py-2">Chiqib ketgan</th>
               </tr>
             </thead>
@@ -83,7 +85,9 @@ export default async function InviteAdmin() {
                       </span>
                       <span className="block text-xs text-slate-400">{r.email}</span>
                     </td>
-                    <td className="py-2 pr-2 text-base font-extrabold text-sky-700">{r.channel}</td>
+                    <td className="py-2 pr-2 text-base font-extrabold text-indigo-700">{r.total}</td>
+                    <td className="py-2 pr-2 font-bold text-sky-700">{r.channel}</td>
+                    <td className="py-2 pr-2 font-bold text-amber-700">+{r.bonus}</td>
                     <td className={`py-2 font-bold ${manyLeft ? "text-red-600" : "text-slate-500"}`}>{r.left}</td>
                   </tr>
                 );

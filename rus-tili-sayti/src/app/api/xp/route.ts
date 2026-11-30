@@ -1,6 +1,7 @@
 import { auth } from "../../../auth";
 import { prisma } from "../../../lib/prisma";
 import { words } from "../../data/words";
+import { isSectionKey } from "../../data/sections";
 import { XP_PER_RUN_GATE } from "../../data/achievements";
 import { gatesXp } from "../../yugur/scoring";
 import { awardXp, todayXpOf, xpAllowedNow, XP_PER_TEST } from "../../../lib/gamification";
@@ -10,6 +11,19 @@ import { awardXp, todayXpOf, xpAllowedNow, XP_PER_TEST } from "../../../lib/gami
 const lastCall = new Map<string, number>();
 const MIN_GAP_MS = 600;
 const SECTION_XP = 10;
+
+// Ball qaysi bo'limda olingani: o'yin va video turidan, qolganlari so'rov yuborilgan sahifadan aniqlanadi
+function sectionOf(type: string, referer: string | null): string | undefined {
+  if (type === "run") return "yugur";
+  if (type === "watch") return "video";
+  try {
+    const first = new URL(referer ?? "").pathname.split("/")[1] ?? "";
+    // video va o'yin balli faqat o'z turi bilan hisoblanadi
+    return isSectionKey(first) && first !== "video" && first !== "yugur" ? first : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -88,7 +102,7 @@ export async function POST(req: Request) {
   } else {
     amount = XP_PER_TEST;
   }
-  const result = await awardXp(userId, amount, { source: type });
+  const result = await awardXp(userId, amount, { source: type, section: sectionOf(type, req.headers.get("referer")) });
 
   return Response.json({ ok: true, gained: amount, ...result });
 }

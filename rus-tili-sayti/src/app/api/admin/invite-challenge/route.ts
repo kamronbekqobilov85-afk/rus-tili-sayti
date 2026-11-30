@@ -41,7 +41,7 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
-    const data = { userId: top.userId, name: top.name, image: top.image, count: top.channel };
+    const data = { userId: top.userId, name: top.name, image: top.image, count: top.total };
     await prisma.challengeWinner.upsert({
       where: { id: INVITE_CHALLENGE.id },
       create: { id: INVITE_CHALLENGE.id, ...data },

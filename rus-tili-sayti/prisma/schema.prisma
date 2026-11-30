@@ -236,6 +236,7 @@ model XpEvent {
   userId    String
   amount    Int
   source    String // word | test | section | pair | chest | challenge | voice | referral | telegram
+  section   String? // qaysi bo'limda olingan (challenge bo'lim reytingi uchun)
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
