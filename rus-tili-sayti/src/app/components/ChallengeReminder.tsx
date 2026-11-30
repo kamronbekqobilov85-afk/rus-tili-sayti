@@ -60,9 +60,8 @@ export default function ChallengeReminder() {
         <p className="text-5xl">🎁</p>
         <p className="mt-3 text-xl font-extrabold">{INVITE_CHALLENGE.prize} yutib oling!</p>
         <p className="mt-1 text-sm">
-          {tashkentDay(CHALLENGE_START_MS)} – {tashkentDay(CHALLENGE_END_MS - 1)} kunlari Telegram kanalimizga kamida{" "}
-          <strong>{INVITE_CHALLENGE.minInvites} ta odam</strong> taklif qiling. Eng ko&apos;p taklif qilgan g&apos;olib
-          bo&apos;ladi!
+          {tashkentDay(CHALLENGE_START_MS)} – {tashkentDay(CHALLENGE_END_MS - 1)} kunlari Telegram kanalimizga odam
+          taklif qiling. <strong>Eng ko&apos;p qo&apos;shgan</strong> g&apos;olib bo&apos;ladi!
         </p>
         <p className="mt-2 text-sm font-extrabold">
           ⏳ {soon ? `Boshlanishiga ${left}` : `${left} qoldi`}

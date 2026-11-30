@@ -39,7 +39,7 @@ export default async function InviteAdmin() {
           : status === "ended"
             ? "Challenge tugagan."
             : `Boshlanishiga ${timeLeft(CHALLENGE_START_MS - Date.now())}.`}{" "}
-        Shartni ({INVITE_CHALLENGE.minInvites}+) bajarganlar: <strong>{eligible.length}</strong>.
+        Hozirgi yetakchi: <strong>{top ? `${top.name || "Noma'lum"} (${top.total})` : "hali yo'q"}</strong>.
         {winner && (
           <>
             {" "}
@@ -79,7 +79,6 @@ export default async function InviteAdmin() {
                     <td className="py-2 pr-2 font-bold text-slate-400">{i + 1}</td>
                     <td className="py-2 pr-2">
                       <span className="font-bold text-slate-800">
-                        {r.eligible && "✅ "}
                         {r.name || "Noma'lum"}
                         {(r.burst || manyLeft) && " ⚠️"}
                       </span>

@@ -4,7 +4,7 @@ export const INVITE_CHALLENGE = {
   id: "invite-2026-12", // g'olib shu nom bilan saqlanadi
   start: "2026-12-01T00:00:00+05:00", // Toshkent vaqti
   days: 10,
-  minInvites: 20, // g'olib bo'lish uchun kanalga kamida shuncha odam taklif qilish kerak
+  minInvites: 1, // eng ko'p qo'shgan g'olib; faqat kamida 1 ta haqiqiy qo'shilish talab qilinadi
   prize: "Telegram Premium",
   channelUrl: "https://t.me/rustili24soat",
 };

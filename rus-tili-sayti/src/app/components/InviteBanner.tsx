@@ -38,7 +38,7 @@ export default function InviteBanner() {
           <span className="block text-sm font-semibold opacity-95">
             {status === "ended"
               ? "10 kunlik challenge tugadi"
-              : `Kanalga ${INVITE_CHALLENGE.minInvites}+ odam taklif qiling`}
+              : "Kanalga eng ko'p odam qo'shgan yutadi"}
           </span>
           {status !== "ended" && (
             <span className="mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold" style={{ background: "rgba(0,0,0,.25)" }}>

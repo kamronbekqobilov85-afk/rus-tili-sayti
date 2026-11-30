@@ -5,6 +5,7 @@ import Image from "next/image";
 import Header from "../components/Header";
 import TelegramVerifyButton from "../components/TelegramVerifyButton";
 import { SectionBoard } from "../components/SectionRating";
+import LeaderCard from "../components/LeaderCard";
 import { card, pageShell } from "../components/ui";
 import {
   CHALLENGE_END_MS,
@@ -87,9 +88,10 @@ export default function TaklifPage() {
   };
 
   const status = now ? challengeStatus(now) : "soon";
-  const min = INVITE_CHALLENGE.minInvites;
   const mine = data?.me.channel ?? 0;
-  const progress = Math.min(100, Math.round((mine / min) * 100));
+  const leader = data?.top.find((r) => r.eligible);
+  const myTotal = mine + (data?.me.bonus ?? 0);
+  const progress = leader ? Math.min(100, Math.round((myTotal / leader.total) * 100)) : 0;
   const canGetLink = status === "active" || !!data?.me.isAdmin;
   const period = `${tashkentDay(CHALLENGE_START_MS)} – ${tashkentDay(CHALLENGE_END_MS - 1)}`;
 
@@ -104,9 +106,8 @@ export default function TaklifPage() {
           </span>
           <h1 className="mt-3 text-3xl font-extrabold">Kanalga taklif qiling — {INVITE_CHALLENGE.prize} yuting!</h1>
           <p className="mt-2 max-w-md text-sm text-indigo-100">
-            Telegram kanalimizga kamida <strong className="text-amber-300">{min} ta odam</strong> taklif qiling. Shu
-            shartni bajarganlar ichida <strong className="text-amber-300">eng ko&apos;p taklif qilgan</strong> g&apos;olib
-            bo&apos;ladi.
+            Telegram kanalimizga odam taklif qiling.{" "}
+            <strong className="text-amber-300">Eng ko&apos;p qo&apos;shgan</strong> g&apos;olib bo&apos;ladi.
           </p>
           <p className="mt-4 inline-block rounded-2xl bg-white/15 px-4 py-2 text-lg font-extrabold ring-1 ring-white/30">
             {!now
@@ -131,7 +132,7 @@ export default function TaklifPage() {
           <p className={`${card} mt-4 p-4 text-center font-bold text-slate-600`}>
             {data.top.some((r) => r.eligible)
               ? "Natijalar tekshirilmoqda. G'olib tez orada e'lon qilinadi."
-              : `Bu safar hech kim ${min} ta taklifga yetmadi.`}
+              : "Bu safar hech kim kanalga odam qo'shmadi."}
           </p>
         )}
 
@@ -139,6 +140,18 @@ export default function TaklifPage() {
           <p className="mt-4 rounded-2xl bg-red-50 p-4 text-center text-sm font-bold text-red-700">
             Ma&apos;lumot yuklanmadi. Sahifani yangilab ko&apos;ring.
           </p>
+        )}
+
+        {status === "active" && leader && data && (
+          <div className="mt-4">
+            <LeaderCard
+              storageKey="challenge"
+              name={leader.name}
+              image={leader.image}
+              value={`${leader.total} ta`}
+              isMe={leader.id === data.me.id}
+            />
+          </div>
         )}
 
         {/* Shaxsiy havola */}
@@ -210,9 +223,11 @@ export default function TaklifPage() {
             />
           </div>
           <p className="mt-2 text-sm font-bold text-slate-600">
-            {mine >= min
-              ? "✅ Shart bajarildi! Endi eng ko'p taklif qilgan bo'lish uchun davom eting."
-              : `Shartgacha yana ${min - mine} ta odam kerak (${mine}/${min}).`}
+            {!leader
+              ? "Birinchi odamni qo'shib, 1-o'ringa chiqing!"
+              : leader.id === data?.me.id
+                ? "👑 Siz 1-o'rindasiz! O'rningizni saqlab qoling."
+                : `1-o'ringa chiqish uchun yana ${Math.max(1, leader.total - myTotal + 1)} ta kerak.`}
           </p>
           {(data?.me.bonus ?? 0) > 0 && (
             <p className="mt-1 text-sm font-bold text-amber-700">
@@ -248,7 +263,6 @@ export default function TaklifPage() {
                 <span className="block text-xs font-bold text-slate-400">
                   📢 {r.channel}
                   {r.bonus > 0 && <span className="text-amber-600"> · ⭐ +{r.bonus} bonus</span>}
-                  {r.eligible && <span className="text-green-600"> · ✅ shart bajarilgan</span>}
                 </span>
               </span>
               <span className="shrink-0 rounded-full bg-sky-100 px-3 py-1 text-sm font-extrabold text-sky-700">
@@ -263,16 +277,15 @@ export default function TaklifPage() {
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>Muddat: {period} (Toshkent vaqti).</li>
             <li>
-              G&apos;olib: kanalga kamida {min} ta odam taklif qilganlar ichida eng ko&apos;p taklif qilgan kishi. Teng
-              bo&apos;lsa, shu natijaga oldinroq yetgan yutadi.
+              G&apos;olib: muddat oxirida kanalga eng ko&apos;p odam qo&apos;shgan kishi (kamida 1 ta haqiqiy qo&apos;shilish).
+              Teng bo&apos;lsa, shu natijaga oldinroq yetgan yutadi.
             </li>
             <li>Faqat shaxsiy havola orqali yangi qo&apos;shilgan odam sanaladi, har bir odam bir marta.</li>
             <li>
               Avvaldan obuna bo&apos;lganlar, o&apos;zingiz va kanalga havolasiz (qidiruv orqali) kirganlar sanalmaydi.
             </li>
             <li>
-              Har bir bo&apos;limda 1-o&apos;rin egasiga challenge oxirida +1 taklif qo&apos;shiladi. Eng kam {min} talik
-              shart faqat kanalga qo&apos;shilgan haqiqiy odamlar bilan bajariladi.
+              Har bir bo&apos;limda 1-o&apos;rin egasiga challenge oxirida +1 taklif qo&apos;shiladi.
             </li>
             <li>Kanaldan chiqib ketgan odam hisobdan olinadi. Muddat oxirida hammasi qayta tekshiriladi.</li>
             <li>Soxta hisoblar aniqlansa, ishtirokchi chetlatiladi. G&apos;olibni admin tasdiqlaydi.</li>

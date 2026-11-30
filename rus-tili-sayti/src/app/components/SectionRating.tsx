@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CHALLENGE_END_MS, challengeStatus } from "../data/inviteChallenge";
+import { CHALLENGE_END_MS, CHALLENGE_START_MS, challengeStatus, tashkentDay } from "../data/inviteChallenge";
+import LeaderCard from "./LeaderCard";
 import { SECTIONS, SECTION_MIN_XP, SectionKey } from "../data/sections";
 
 type Info = {
@@ -16,20 +17,30 @@ function useSectionData() {
   const [data, setData] = useState<Record<string, Info> | null>(null);
   const [visible, setVisible] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [soon, setSoon] = useState(false);
 
   useEffect(() => {
     const now = Date.now();
     // Challenge tugagach yana 3 kun natijalar ko'rinib turadi
     if (now > CHALLENGE_END_MS + 3 * 24 * 60 * 60 * 1000) return;
     setVisible(true);
-    setEnded(challengeStatus(now) === "ended");
-    fetch("/api/section-leaders", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d?.ok && setData(d.sections))
-      .catch(() => {});
+    // 1-o'rin almashsa o'zi yangilanadi
+    const load = () => {
+      const status = challengeStatus();
+      setEnded(status === "ended");
+      setSoon(status === "soon");
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/section-leaders", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d?.ok && setData(d.sections))
+        .catch(() => {});
+    };
+    load();
+    const t = setInterval(load, 30_000);
+    return () => clearInterval(t);
   }, []);
 
-  return { data, visible, ended };
+  return { data, visible, ended, soon };
 }
 
 function Top({ info }: { info: Info | undefined }) {
@@ -58,38 +69,56 @@ function Top({ info }: { info: Info | undefined }) {
 
 // Bo'lim sahifasidagi ixcham reyting (bosilganda ochiladi)
 export default function SectionRating({ section }: { section: SectionKey }) {
-  const { data, visible, ended } = useSectionData();
+  const { data, visible, ended, soon } = useSectionData();
   if (!visible) return null;
   const s = SECTIONS.find((x) => x.key === section)!;
   const info = data?.[section];
   const leader = info?.top[0];
 
   return (
-    <details className="mt-3 w-full rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-amber-200">
-      <summary className="flex cursor-pointer list-none items-center gap-3">
-        <span className="text-2xl">🏆</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-extrabold text-slate-800">{s.title} reytingi</span>
-          <span className="block truncate text-xs font-semibold text-slate-500">
-            {leader ? `1-o'rin: ${leader.me ? "siz" : leader.name || "Noma'lum"} · ${leader.xp} ball` : "Birinchi bo'ling"}
-            {info?.me && !leader?.me ? ` · siz: #${info.me.rank}` : ""}
+    <div className="mt-3 w-full text-left">
+      {leader && !soon && (
+        <div className="mb-2">
+          <LeaderCard
+            storageKey={section}
+            name={leader.name}
+            image={leader.image}
+            value={`${leader.xp} ball`}
+            isMe={leader.me}
+          />
+        </div>
+      )}
+      <details className="rounded-2xl bg-white p-3 shadow-sm ring-1 ring-amber-200">
+        <summary className="flex cursor-pointer list-none items-center gap-3">
+          <span className="text-2xl">🏆</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-extrabold text-slate-800">{s.title}: challenge reytingi</span>
+            <span className="block truncate text-xs font-semibold text-slate-500">
+              {soon
+                ? `${tashkentDay(CHALLENGE_START_MS)} dan boshlanadi`
+                : !leader
+                  ? "Birinchi bo'ling"
+                  : info?.me
+                    ? `Siz: #${info.me.rank} · ${info.me.xp} ball`
+                    : "Top-3 ni ko'rish uchun bosing"}
+            </span>
           </span>
-        </span>
-        <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-800">
-          1-o&apos;ringa +1
-        </span>
-      </summary>
-      <div className="mt-2 border-t border-slate-100 pt-2">
-        <Top info={info} />
-        <p className="mt-2 text-xs text-slate-500">
-          {ended ? "Challenge tugadi." : "Challenge oxirida"} 1-o&apos;rin egasiga (kamida {SECTION_MIN_XP} ball) +1 taklif
-          qo&apos;shiladi.{" "}
-          <Link href="/taklif" className="font-bold text-indigo-600">
-            Premium challenge →
-          </Link>
-        </p>
-      </div>
-    </details>
+          <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-800">
+            1-o&apos;ringa +1
+          </span>
+        </summary>
+        <div className="mt-2 border-t border-slate-100 pt-2">
+          <Top info={info} />
+          <p className="mt-2 text-xs text-slate-500">
+            {ended ? "Challenge tugadi." : "Challenge oxirida"} 1-o&apos;rin egasiga (kamida {SECTION_MIN_XP} ball) +1
+            taklif qo&apos;shiladi.{" "}
+            <Link href="/taklif" className="font-bold text-indigo-600">
+              Premium challenge →
+            </Link>
+          </p>
+        </div>
+      </details>
+    </div>
   );
 }
 

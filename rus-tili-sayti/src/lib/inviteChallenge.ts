@@ -25,7 +25,7 @@ function hasBurst(times: number[]): boolean {
 }
 
 // Reyting: jami (kanal + bo'lim bonuslari) bo'yicha; tenglikda shu songa oldinroq yetgan.
-// Eng kam shart (minInvites) faqat haqiqiy kanal takliflari bilan bajariladi.
+// G'olib bo'lish uchun kamida minInvites ta haqiqiy kanal taklifi bo'lishi kerak (faqat bonus bilan bo'lmaydi).
 export async function challengeStandings(): Promise<Standing[]> {
   const joins = await prisma.channelJoin.findMany({
     where: { joinedAt: window() },
