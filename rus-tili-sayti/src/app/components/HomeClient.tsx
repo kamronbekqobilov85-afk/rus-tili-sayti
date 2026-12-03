@@ -38,7 +38,7 @@ type NextStep = {
 };
 
 type YolSummary = {
-  next: NextStep | null; // null — hammasi tugagan
+  next: NextStep | null;
   doneLessons: number;
   totalLessons: number;
   stars: number;
@@ -87,12 +87,20 @@ export default function HomeClient({ counts }: { counts: Counts }) {
   const [due, setDue] = useState(0);
   const [quote, setQuote] = useState(quotes[0]);
   const [showQuote, setShowQuote] = useState(false);
+  const [isInstalledApp, setIsInstalledApp] = useState(true);
 
   useEffect(() => {
     setStats(getDisplayStats());
     setYol(getYolSummary());
     setDue(getDueIds().length);
     setQuote(quoteOfTheDay());
+
+    // Ilova (Play Market / TWA / PWA) ichida ochilganini aniqlash
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
+      document.referrer.includes("android-app://");
+    setIsInstalledApp(standalone);
 
     try {
       if (!sessionStorage.getItem("quotePopupShown")) {
@@ -321,24 +329,26 @@ export default function HomeClient({ counts }: { counts: Counts }) {
         {/* 10 kunlik taklif challenge */}
         <InviteBanner />
 
-        {/* Ilovani yuklab olish */}
-        <Link
-          href="/yuklab"
-          className="mt-3 flex items-center gap-3 rounded-2xl p-4 shadow-md transition active:scale-[0.98]"
-          style={{ background: "linear-gradient(90deg,#22c55e,#15803d)", color: "#fff" }}
-        >
-          <span className="text-4xl">📲</span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-lg font-extrabold">Ilovani yuklab oling</span>
-            <span className="block text-sm opacity-90">Android · iPhone · kompyuter — bepul</span>
-          </span>
-          <span
-            className="shrink-0 rounded-xl px-3 py-2 text-sm font-extrabold"
-            style={{ background: "#fff", color: "#15803d" }}
+        {/* Ilovani yuklab olish (Faqat oddiy brauzerda ko'rinadi, Play Market ilovasida yashirinadi) */}
+        {!isInstalledApp && (
+          <Link
+            href="/yuklab"
+            className="mt-3 flex items-center gap-3 rounded-2xl p-4 shadow-md transition active:scale-[0.98]"
+            style={{ background: "linear-gradient(90deg,#22c55e,#15803d)", color: "#fff" }}
           >
-            ⬇️ Yuklash
-          </span>
-        </Link>
+            <span className="text-4xl">📲</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-extrabold">Ilovani yuklab oling</span>
+              <span className="block text-sm opacity-90">Android · iPhone · kompyuter — bepul</span>
+            </span>
+            <span
+              className="shrink-0 rounded-xl px-3 py-2 text-sm font-extrabold"
+              style={{ background: "#fff", color: "#15803d" }}
+            >
+              ⬇️ Yuklash
+            </span>
+          </Link>
+        )}
 
         {/* Ko'cha suhbati */}
         <SuhbatBanner />
@@ -465,6 +475,20 @@ export default function HomeClient({ counts }: { counts: Counts }) {
             <p className="mt-2 text-slate-300">{quote.uzbek}</p>
           </div>
         </section>
+
+        {/* Huquqiy ma'lumotlar (Play Market talabi) */}
+        <footer className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/privacy" className="hover:text-indigo-600 hover:underline">
+              Maxfiylik siyosati
+            </Link>
+            <span>•</span>
+            <Link href="/hisobni-ochirish" className="hover:text-indigo-600 hover:underline">
+              Hisobni o&apos;chirish
+            </Link>
+          </div>
+          <p className="mt-2 text-slate-400">© {new Date().getFullYear()} Rus tili. Barcha huquqlar himoyalangan.</p>
+        </footer>
       </main>
     </div>
   );
