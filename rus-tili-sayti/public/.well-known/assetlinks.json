@@ -3,6 +3,16 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
+      "package_name": "app.vercel.rus_tili_sayti.twa",
+      "sha256_cert_fingerprints": [
+        "08:BF:42:FF:01:E1:13:ED:FF:98:65:DB:EE:55:9F:EB:8C:E4:4C:10:74:65:6B:2A:E3:10:A7:BB:F0:3A:86:FF"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
       "package_name": "uz.rustili.app",
       "sha256_cert_fingerprints": [
         "F7:2C:9D:5A:5E:FF:05:94:71:93:B4:AD:EE:56:91:30:06:12:5B:AA:BC:FF:03:31:4F:18:8F:63:D7:17:F5:DA"
